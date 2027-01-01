@@ -5,7 +5,7 @@ const { Game, CARDS, ABIL, PATHS, HAND, BASE, think } = window.Peni, { Rete, Car
 const $ = id => document.getElementById(id), q = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const COL = ['#f5c02e', '#35c9a5', '#f58abb', '#9fd4ff', '#ff9248', '#b9e34f'], NAMES = ['Fra Martino', 'Fra Ginepro', 'Fra Pacifico', 'Fra Leone', 'Fra Egidio', 'Fra Rufino'];
-const KEY = 'penitenziagite.partita', CFG = 'penitenziagite.scelte';
+const KEY = 'penitenziagite.partita', CFG = 'penitenziagite.scelte', CONTI = 'penitenziagite.conti';
 const mem = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
@@ -350,10 +350,20 @@ async function usaCodice(t) {
 let sentito = null;
 /* Quando qualcuno è a un passo dall'assoluzione, o dalla dannazione, entra il tamburo. */
 function clima() { if (g && !g.S.over) Suono.scena(g.alive().some(p => p.F + p.D <= 3 || p.D >= 6) ? 'giudizio' : 'gioco'); }
+/* Partite finite su questo dispositivo: con almeno un'altra persona, o solo contro il computer.
+   Una partita finita si può riaprire: l'impronta evita di contarla due volte. */
+const conteggi = () => { const c = mem.get(CONTI) || {}, n = x => Number.isInteger(x) && x > 0 ? x : 0; return { g: n(c.g), c: n(c.c), viste: Array.isArray(c.viste) ? c.viste : [] }; };
+function segnaPartita(S) {
+  const umani = S.umani || S.players.filter(p => !p.ai).length; if (!umani || !S.players.some(qui)) return;
+  const c = conteggi(), sigla = JSON.stringify([S.turnNo, S.over.win, S.market.map(m => m.n), S.deck.length || S.mazzo, S.players.map(p => [p.name, p.turns, p.F, p.D])]); if (c.viste.includes(sigla)) return;
+  c[umani > 1 ? 'g' : 'c']++; c.viste = [sigla, ...c.viste].slice(0, 12); mem.set(CONTI, c);
+}
+const contatori = () => { const c = conteggi(), t = (n, a) => `<div><b>${n}</b><span>${a}</span></div>`; return `<div class="conti" role="group" aria-label="Partite finite su questo dispositivo">${t(c.g, 'contro giocatori')}${t(c.c, 'contro il computer')}</div><p class="sub">Partite finite su questo dispositivo</p>`; };
 function over() {
+  segnaPartita(g.S);
   const S = g.S, w = g.pl(S.over.win), r = [...S.players].sort((a, b) => (b === w) - (a === w) || a.out - b.out || (a.F + a.D * 2) - (b.F + b.D * 2));
   Suono.scena('fine'); Suono.annuncio(qui(w) || !S.players.some(qui) ? 'vittoria' : 'condanna'); abPrima = null;
-  open(`<div class="win" style="margin:-18px -16px 0"><svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path fill="#f5c02e" transform="rotate(${i * 30})" d="M0 0-9-100H9Z"/>`).join('')}</svg>${Array.from({ length: 14 }, (_, i) => Moto.STELLA.replace('<svg', `<svg class="pio" style="left:${(i * 37 + 4) % 97}%;animation-delay:-${(i * 0.73 % 3.4).toFixed(2)}s"`)).join('')}<h2>${esc(w.name)} è assolto</h2><p>${esc(S.over.why)}</p>${monk(w.id).replace('<svg', '<svg class="asc"')}</div><ul class="rank">${r.map(p => `<li>${monk(p.id)}<span><b>${esc(p.name)}</b><br>${plural(Object.keys(p.ab).length, 'abilità', 'abilità')}, ${plural(p.turns, 'turno', 'turni')}</span><span>${p.out ? 'Fuori' : `${p.F} ${rich('F')} ${p.D} ${rich('D')}`}</span></li>`).join('')}</ul>${S.corr ? '<button class="b go" data-a="esito">Manda il risultato</button>' : ospite ? '' : '<button class="b go" data-a="again">Rivincita</button>'}<button class="b" data-a="home">${ospite || S.corr ? "Torna all'inizio" : 'Cambia giocatori'}</button><button class="lk" data-a="close">Guarda il tavolo</button>`);
+  open(`<div class="win" style="margin:-18px -16px 0"><svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path fill="#f5c02e" transform="rotate(${i * 30})" d="M0 0-9-100H9Z"/>`).join('')}</svg>${Array.from({ length: 14 }, (_, i) => Moto.STELLA.replace('<svg', `<svg class="pio" style="left:${(i * 37 + 4) % 97}%;animation-delay:-${(i * 0.73 % 3.4).toFixed(2)}s"`)).join('')}<h2>${esc(w.name)} è assolto</h2><p>${esc(S.over.why)}</p>${monk(w.id).replace('<svg', '<svg class="asc"')}</div><ul class="rank">${r.map(p => `<li>${monk(p.id)}<span><b>${esc(p.name)}</b><br>${plural(Object.keys(p.ab).length, 'abilità', 'abilità')}, ${plural(p.turns, 'turno', 'turni')}</span><span>${p.out ? 'Fuori' : `${p.F} ${rich('F')} ${p.D} ${rich('D')}`}</span></li>`).join('')}</ul>${contatori()}${S.corr ? '<button class="b go" data-a="esito">Manda il risultato</button>' : ospite ? '' : '<button class="b go" data-a="again">Rivincita</button>'}<button class="b" data-a="home">${ospite || S.corr ? "Torna all'inizio" : 'Cambia giocatori'}</button><button class="lk" data-a="close">Guarda il tavolo</button>`);
 }
 function tavola() {
   sel = { card: null, dice: [] }; delta = {}; skip = false; abil = null; abPrima = conti = null; Moto.vuota(); $('cards').innerHTML = $('folk').innerHTML = q('#tray>div').innerHTML = '';
@@ -367,6 +377,7 @@ function begin(S, mod) {
   if (S) g.load(JSON.parse(JSON.stringify(S)));
   else {
     g.setup(cfg.names.slice(0, n).map((x, i) => { const via = cfg.tipo[i] === 'via', cid = posti && posti[i]; return { name: posti && sala.nomi[i] || x.trim() || NAMES[i], liv: cfg.tipo[i] === 'esp' ? 1 : 0, ai: cfg.tipo[i] === 'pc' || cfg.tipo[i] === 'esp' || (via && (mod === 'vivo' ? !cid : mod !== 'messaggio')), rem: via }; }), cfg.opt);
+    g.S.umani = g.S.players.filter(p => !p.ai).length;
     if (mod === 'vivo') { g.S.cod = Rete.c(); g.S.players.forEach((p, i) => { p.rem = !p.ai && !!posti[i]; if (p.rem) p.cid = posti[i]; }); }
     if (mod === 'messaggio') { g.S.corr = true; io = (g.S.players.find(p => !p.ai && !p.rem) || g.pl(0)).id; g.S.cur = io; }
   }
@@ -409,7 +420,7 @@ const optSheet = () => `<h2>Regole opzionali</h2>${OPZ.map(([k, t, d, v]) => `<s
 
 /* ---------- schermata iniziale ---------- */
 function setup() {
-  $('resume').hidden = !snap;
+  $('resume').hidden = !snap; $('conti').innerHTML = contatori();
   $('count').innerHTML = [2, 3, 4, 5, 6].map(n => `<button type="button" data-a="count" data-v="${n}" aria-pressed="${cfg.n === n}">${n}</button>`).join('');
   $('seats').innerHTML = Array.from({ length: cfg.n }, (_, i) => `<div class="seat">${monk(i)}<input type="text" id="name${i}" maxlength="18" autocomplete="off" aria-label="Nome del giocatore ${i + 1}" value="${esc(cfg.names[i])}"><select id="tipo${i}" aria-label="Chi gioca al posto ${i + 1}">${[['qui', 'Persona'], ['pc', 'Computer'], ['esp', 'Esperto'], ['via', 'A distanza']].map(([v, t]) => `<option value="${v}"${cfg.tipo[i] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('');
   const l = scelte(); $('sceltaopt').innerHTML = l.length ? rich(l.join(', ')) : 'quelle di base';
