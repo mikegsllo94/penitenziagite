@@ -420,7 +420,7 @@ const optSheet = () => `<h2>Regole opzionali</h2>${OPZ.map(([k, t, d, v]) => `<s
 
 /* ---------- schermata iniziale ---------- */
 function setup() {
-  $('resume').hidden = !snap; $('conti').innerHTML = contatori();
+  $('resume').hidden = !snap; if ($('conti')) $('conti').innerHTML = contatori();
   $('count').innerHTML = [2, 3, 4, 5, 6].map(n => `<button type="button" data-a="count" data-v="${n}" aria-pressed="${cfg.n === n}">${n}</button>`).join('');
   $('seats').innerHTML = Array.from({ length: cfg.n }, (_, i) => `<div class="seat">${monk(i)}<input type="text" id="name${i}" maxlength="18" autocomplete="off" aria-label="Nome del giocatore ${i + 1}" value="${esc(cfg.names[i])}"><select id="tipo${i}" aria-label="Chi gioca al posto ${i + 1}">${[['qui', 'Persona'], ['pc', 'Computer'], ['esp', 'Esperto'], ['via', 'A distanza']].map(([v, t]) => `<option value="${v}"${cfg.tipo[i] === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('');
   const l = scelte(); $('sceltaopt').innerHTML = l.length ? rich(l.join(', ')) : 'quelle di base';
