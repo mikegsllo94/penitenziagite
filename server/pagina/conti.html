@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e1657">
+<title>I conti di Penitenziagite!</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%232438c4'/%3E%3Cpath d='M20 5c-8 0-11 7-11 14v16h22V19c0-7-3-14-11-14Z' fill='%23f5c02e'/%3E%3Cellipse cx='20' cy='17' rx='6.500' ry='7' fill='%2317113d'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url(font/alegreya-500.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url(font/alegreya-700.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 800; font-display: swap; src: url(font/alegreya-800.woff2) format("woff2"); }
+@font-face { font-family: "Grenze Gotisch"; font-weight: 700; font-display: swap; src: url(font/grenze-700.woff2) format("woff2"); }
+:root { color-scheme: light; --sky: #2438c4; --night: #0e1657; --vel: #fff9ee; --line: #d8cdb8; --ink: #17113d; --soft: #574f7c; --red: #d5381e; --gold: #f5c02e; --got: "Grenze Gotisch", Georgia, serif; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--sky); } body { min-height: 100vh; background: linear-gradient(var(--night), var(--sky) 900px); color: var(--ink); font: 500 17px/1.4 "Alegreya Sans", Candara, "Segoe UI", sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 22px 14px 40px; display: grid; gap: 14px; }
+header { display: flex; align-items: center; gap: 12px; color: #fff; } header svg { width: 44px; height: 58px; flex: none; }
+h1 { font: 700 32px/1.05 var(--got); text-wrap: balance; }
+section { background: var(--vel); border-radius: 16px; padding: 16px; }
+h2 { font: 700 25px/1.1 var(--got); margin-bottom: 8px; }
+.due { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } dd { font: 700 52px/1 var(--got); font-variant-numeric: lining-nums; } dt { font-weight: 700; color: var(--soft); }
+dl div:first-child dd { color: var(--red); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: lining-nums tabular-nums; }
+th, td { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--line); } th:first-child, td:first-child { text-align: left; padding-left: 0; } th { font-weight: 800; line-height: 1.15; vertical-align: bottom; } tr:last-child td { border-bottom: 0; } td:first-child { white-space: nowrap; }
+th[colspan] { border-bottom: 0; padding-bottom: 0; } tr + tr th:first-child { text-align: right; padding-left: 4px; }
+.note { display: grid; gap: 6px; font-size: 16px; }
+button { justify-self: start; min-height: 48px; padding: 6px 22px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font: inherit; font-weight: 800; cursor: pointer; } button:disabled { opacity: .6; } button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><svg viewBox="0 0 44 58" aria-hidden="true"><path d="M22 2C10 2 6 14 5 27L2 56h40L39 27C38 14 34 2 22 2Z" fill="#f5c02e"/><path d="M22 2c12 0 16 12 17 25l3 29H30C34 40 34 16 22 2Z" fill="#17113d" opacity=".2"/><ellipse cx="22" cy="21" rx="10" ry="12" fill="#17113d"/><ellipse cx="18" cy="21" rx="2.200" ry="3.200" fill="#fff"/><ellipse cx="26" cy="21" rx="2.200" ry="3.200" fill="#fff"/><path d="M5 38q17 8 34 0" fill="none" stroke="#fff9ee" stroke-width="3"/></svg><h1>I conti di Penitenziagite!</h1></header>
+  <section id="avviso" role="status">Sto contando…</section>
+  <div class="due" id="somme" hidden>
+    <section id="giocatori"><h2>Contro giocatori</h2><dl></dl></section>
+    <section id="computer"><h2>Contro il computer</h2><dl></dl></section>
+  </div>
+  <section id="giorni" hidden><h2>Giorno per giorno</h2>
+    <p class="vuoto">Ancora nessuna partita da quando si contano.</p>
+    <table><thead><tr><th scope="col" rowspan="2">Giorno</th><th scope="colgroup" colspan="2">Contro giocatori</th><th scope="colgroup" colspan="2">Contro il computer</th></tr><tr><th scope="col">Finite</th><th scope="col">Iniziate</th><th scope="col">Finite</th><th scope="col">Iniziate</th></tr></thead><tbody></tbody></table></section>
+  <section id="note" class="note" hidden>
+    <p>Contro giocatori vuol dire con almeno un'altra persona: online, per messaggio o sullo stesso schermo. Ogni partita vale uno, anche se si gioca in sei.</p>
+    <p>Il tutorial e le partite di soli computer non si contano, e nemmeno quelle giocate su claude.ai.</p>
+  </section>
+  <button id="aggiorna" hidden>Aggiorna</button>
+</main>
+<script src="conti.js"></script>
+</body>
+</html>

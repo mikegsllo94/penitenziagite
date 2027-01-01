@@ -97,7 +97,6 @@ input[type=text]{font:inherit;font-size:17px;width:100%;height:48px;padding:0 12
 .how{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
 .how .seg button{min-width:48px;font-size:17px}
 .chk{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:24px;height:24px;accent-color:var(--red);flex:none}
-.conti{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;background:var(--sky);color:#fff;overflow:hidden}.conti div{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 8px 10px;font-weight:700;line-height:1.1}.conti div+div{border-left:2px solid #4e64ee}.conti b{font:700 36px/1 var(--got);color:#ffe08a;font-variant-numeric:lining-nums}.conti+.sub{text-align:center;font-size:14px;margin:-6px 0 0}#conti{display:grid;gap:12px;margin-top:4px}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 </style>
 <section id="start">
@@ -123,7 +122,6 @@ input[type=text]{font:inherit;font-size:17px;width:100%;height:48px;padding:0 12
     <div class="seats" id="seats"></div>
     <button type="button" class="b riga" data-a="opts"><b>Regole opzionali</b><span id="sceltaopt"></span></button>
     <div class="pair"><button class="b go" id="begin">Inizia la partita</button><button type="button" class="b" data-a="codice" id="online">Gioca online</button><button type="button" class="b" data-a="tutorial">Tutorial</button><button type="button" class="b" data-a="rules">Come si gioca</button></div>
-    <div id="conti"></div>
   </form>
 </section>
 
@@ -248,8 +246,9 @@ dialog .tree{background:var(--deep);border-radius:16px}
 <script src="moto.js?v=92f21f1b"></script>
 <script src="peerjs.min.js?v=40fa9cc5"></script>
 <script src="tavolo.js?v=86465af1"></script>
+<script src="conto.js?v=2735cd06"></script>
 <script src="rete.js?v=91c39bb9"></script>
 <script src="guida.js?v=80c6a6ba"></script>
-<script src="ui.js?v=83221dc0"></script>
+<script src="ui.js?v=2541aba9"></script>
 </body>
 </html>

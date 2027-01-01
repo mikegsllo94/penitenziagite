@@ -1,0 +1,12 @@
+{
+  // Il contatore delle partite, su Cloudflare. Il gioco resta su GitHub Pages e manda qui solo «iniziata» o «finita».
+  "name": "penitenziagite",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./server/pagina", "run_worker_first": ["/", "/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "CONTI", "class_name": "Conta" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Conta"] }],
+  // GIOCO: la pagina del gioco, l'unica che può far salire i conti. CHIAVE_CONTI: impronta SHA-256 della chiave della pagina /conti, che sta solo nel link di Michele
+  "vars": { "GIOCO": "https://mikegsllo94.github.io/penitenziagite/", "CHIAVE_CONTI": "b476dff1de7138c088bc21a8d6a1131c0f081fcf3da562349b1970f5b3992e05" },
+  "observability": { "enabled": true }
+}
