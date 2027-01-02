@@ -102,9 +102,11 @@ function diceRow(p, live) {
 }
 function penText(D, F) { return [D && D + ' D', F && F + ' F'].filter(Boolean).join(' e '); }
 
+/* Di solito uno solo; più di uno se sono alla pari anche negli spareggi. */
+const vincitori = S => S.over.pari || [S.over.win], vincono = (S, uno, tanti) => { const v = vincitori(S).map(i => esc(g.pl(i).name)); return list(v) + ' ' + (v.length > 1 ? tanti : uno); };
 const ultimoGiro = S => S.ultimo != null && !S.over ? `<p class="sub"><b>Ultimo giro: ${esc(g.pl(S.ultimo).name)} ha finito i segnalini.</b></p>` : '';
 function tray(S, cur, act, P) {
-  if (S.over) return `<h2>${esc(g.pl(S.over.win).name)} ha vinto</h2><p>${esc(S.over.why)}</p><div class="acts"><button class="b go" ${ospite || S.corr ? 'data-a="home">Torna all\'inizio' : 'data-a="again">Rivincita'}</button>${ospite || S.corr ? '' : '<button class="b w" data-a="home">Cambia giocatori</button>'}</div>`;
+  if (S.over) return `<h2>${vincono(S, 'ha vinto', 'hanno vinto')}</h2><p>${esc(S.over.why)}</p><div class="acts"><button class="b go" ${ospite || S.corr ? 'data-a="home">Torna all\'inizio' : 'data-a="again">Rivincita'}</button>${ospite || S.corr ? '' : '<button class="b w" data-a="home">Cambia giocatori</button>'}</div>`;
   if (!act) {
     const l = [...S.log].reverse().find(x => x.p === cur.id) || { t: '' };
     const lontano = !ospite && att && att.p.rem, via = lontano && !Rete.presente(att.p.cid);
@@ -200,7 +202,7 @@ const RULES = `<h2>Come si gioca</h2><div class="rules">
 <h3>Ostacolare un altro</h3><p>Le carte 8, 13, 14 e 16 spostano o tolgono pedine e dadi altrui, e possono fermare chi sta per risolvere. Nel tuo turno sono gratis; se le giochi nel turno di un altro prendi 1 D.</p>
 <h3>Fine turno</h3><p>Con più di 9 F puoi scambiarne 4 con 1 D: la pedina torna sulla plancia. È una scelta. Con più di 12 F o più di 6 D sei fuori: sul tavolo c'è una carta in meno e, se avevi sigillato una carta con la 54, il sigillo si toglie.</p>
 <h3>In due giocatori</h3><p>Sul tavolo ci sono 3 carte invece di 2, così c'è più scelta. In più giocatori ce n'è una a testa.</p>
-<h3>Parità</h3><p>Se alla fine del giro sono a zero in più di uno, vince chi ha meno abilità, poi chi ha meno carte in mano.</p>
+<h3>Parità</h3><p>Se alla fine del giro sono a zero in più di uno, vince chi ha meno abilità, poi chi ha meno carte in mano. Se sono pari anche quelle, vincono insieme.</p>
 <h3>Le dieci abilità</h3><dl>${Object.keys(ABIL).map(k => `<div><dt>${k}. ${ABIL[k][0]}: ${ABIL[k][1]}</dt><dd>${ABIL[k][2]}</dd></div>`).join('')}</dl>
 <h3>Regole opzionali</h3><p>Si scelgono prima di cominciare. Si possono togliere, una per una: abilità e carta insieme, rilanci a pagamento, 1 F in tutto per i dadi avversari, giro completo, prima abilità nella base, abilità 10 dopo altre 4, 1 D a chi ostacola un altro nel suo turno. Si possono aggiungere: una carta in più o in meno sul tavolo, limiti di veniali e capitali, scambio con 3 o 4 F, attesa in due giocatori, un F scartato da dare a un avversario con l'abilità 5, valori bloccati utilizzabili.</p>
 <h3>Punti interpretati</h3><p>Dove il regolamento lascia spazio, questa versione fa così.</p><ul>
@@ -353,9 +355,9 @@ let sentito = null;
 /* Quando qualcuno è a un passo dall'assoluzione, o dalla dannazione, entra il tamburo. */
 function clima() { if (g && !g.S.over) Suono.scena(g.alive().some(p => p.F + p.D <= 3 || p.D >= 6) ? 'giudizio' : 'gioco'); }
 function over() {
-  const S = g.S, w = g.pl(S.over.win), r = [...S.players].sort((a, b) => (b === w) - (a === w) || a.out - b.out || (a.F + a.D * 2) - (b.F + b.D * 2));
-  Suono.scena('fine'); Suono.annuncio(qui(w) || !S.players.some(qui) ? 'vittoria' : 'condanna'); abPrima = null;
-  open(`<div class="win" style="margin:-18px -16px 0"><svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path fill="#f5c02e" transform="rotate(${i * 30})" d="M0 0-9-100H9Z"/>`).join('')}</svg>${Array.from({ length: 14 }, (_, i) => Moto.STELLA.replace('<svg', `<svg class="pio" style="left:${(i * 37 + 4) % 97}%;animation-delay:-${(i * 0.73 % 3.4).toFixed(2)}s"`)).join('')}<h2>${esc(w.name)} è assolto</h2><p>${esc(S.over.why)}</p>${monk(w.id).replace('<svg', '<svg class="asc"')}</div><ul class="rank">${r.map(p => `<li>${monk(p.id)}<span><b>${esc(p.name)}</b><br>${plural(Object.keys(p.ab).length, 'abilità', 'abilità')}, ${plural(p.turns, 'turno', 'turni')}</span><span>${p.out ? 'Fuori' : `${p.F} ${rich('F')} ${p.D} ${rich('D')}`}</span></li>`).join('')}</ul>${S.corr ? '<button class="b go" data-a="esito">Manda il risultato</button>' : ospite ? '' : '<button class="b go" data-a="again">Rivincita</button>'}<button class="b" data-a="home">${ospite || S.corr ? "Torna all'inizio" : 'Cambia giocatori'}</button><button class="lk" data-a="close">Guarda il tavolo</button>`);
+  const S = g.S, w = vincitori(S).map(i => g.pl(i)), r = [...S.players].sort((a, b) => w.includes(b) - w.includes(a) || a.out - b.out || (a.F + a.D * 2) - (b.F + b.D * 2));
+  Suono.scena('fine'); Suono.annuncio(w.some(qui) || !S.players.some(qui) ? 'vittoria' : 'condanna'); abPrima = null;
+  open(`<div class="win" style="margin:-18px -16px 0"><svg class="rays" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<path fill="#f5c02e" transform="rotate(${i * 30})" d="M0 0-9-100H9Z"/>`).join('')}</svg>${Array.from({ length: 14 }, (_, i) => Moto.STELLA.replace('<svg', `<svg class="pio" style="left:${(i * 37 + 4) % 97}%;animation-delay:-${(i * 0.73 % 3.4).toFixed(2)}s"`)).join('')}<h2>${vincono(S, 'è assolto', 'sono assolti')}</h2><p>${esc(S.over.why)}</p><div class="assolti">${w.map(p => monk(p.id).replace('<svg', '<svg class="asc"')).join('')}</div></div><ul class="rank">${r.map(p => `<li>${monk(p.id)}<span><b>${esc(p.name)}</b><br>${plural(Object.keys(p.ab).length, 'abilità', 'abilità')}, ${plural(p.turns, 'turno', 'turni')}</span><span>${p.out ? 'Fuori' : `${p.F} ${rich('F')} ${p.D} ${rich('D')}`}</span></li>`).join('')}</ul>${S.corr ? '<button class="b go" data-a="esito">Manda il risultato</button>' : ospite ? '' : '<button class="b go" data-a="again">Rivincita</button>'}<button class="b" data-a="home">${ospite || S.corr ? "Torna all'inizio" : 'Cambia giocatori'}</button><button class="lk" data-a="close">Guarda il tavolo</button>`);
 }
 function tavola() {
   sel = { card: null, dice: [] }; delta = {}; skip = false; abil = null; abPrima = conti = null; Moto.vuota(); $('cards').innerHTML = $('folk').innerHTML = q('#tray>div').innerHTML = '';

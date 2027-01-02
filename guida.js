@@ -155,7 +155,7 @@ const LEZIONI = [
         ['Sì, subito', 'Non ancora: tutti devono giocare lo stesso numero di turni.'],
         ['No, Ginepro gioca ancora il suo turno', 'Giusto: si completa il giro. Vince chi è a zero alla fine, oppure l’ultimo rimasto in gioco.', 1]] },
       { x: 'E se alla fine del giro siete a zero tutti e due?', su: '#folk', libero: true, quiz: [
-        ['Vince chi ha sbloccato meno abilità', 'Giusto. Se è ancora parità, chi ha meno carte in mano.', 1],
+        ['Vince chi ha sbloccato meno abilità', 'Giusto. Se è ancora parità, chi ha meno carte in mano; se siete pari anche lì, vincete insieme.', 1],
         ['Vince chi ha finito per primo', 'No, il giro serve proprio a non premiare chi comincia.'],
         ['Vince chi ha più carte in mano', 'Al contrario: averne meno è un vantaggio, ma prima si guardano le abilità.']] }
     ] },
@@ -304,7 +304,7 @@ return {
   },
   /* Fine della sfida: vero se se ne occupa il tutorial. */
   esito() {
-    if (L == null || !LEZIONI[L].sfida) return false; const w = api.g().S.over.win === 0;
+    if (L == null || !LEZIONI[L].sfida) return false; const fine = api.g().S.over, w = (fine.pari || [fine.win]).includes(0);
     if (w) { segna(); chiudi(); api.finito(true); } else { const n = L; chiudi(); api.persa(n); } return true;
   },
   elenco() { const f = fatte(), k = LEZIONI.findIndex((_, n) => !f.includes(n)); return `<h2>Tutorial</h2><p>Otto lezioni brevi e una sfida finale, sul tavolo vero. Le mosse le decidi tu: se sbagli, il gioco ti spiega perché.</p><button class="b go" data-a="lezione" data-v="${Math.max(0, k)}">${f.length === 0 ? 'Comincia' : k < 0 ? 'Ricomincia da capo' : k === LEZIONI.length - 1 ? 'Affronta la sfida' : 'Continua dalla lezione ' + (k + 1)}</button><div class="opts">${LEZIONI.map((l, n) => `<button class="opt" data-a="lezione" data-v="${n}"><span class="ic">${n + 1}</span><span><b>${l.t}${f.includes(n) ? ' <em>fatta</em>' : ''}</b>${l.d}</span></button>`).join('')}</div>`; },

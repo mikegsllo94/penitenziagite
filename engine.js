@@ -582,7 +582,7 @@ class Game {
     this.checkWin(!this.alive().some(q => q.id > p.id)); S.fx = null; S.mid = false;
     await this.beat('end', 250);
   }
-  /* Vittoria e spareggi: meno abilità, poi meno carte in mano, poi meno turni. */
+  /* Vittoria e spareggi: meno abilità, poi meno carte in mano; se sono pari anche quelle, si vince insieme. */
   checkWin(fineGiro) {
     const S = this.S; if (S.over) return;
     const z = this.alive().filter(p => p.F + p.D <= 0);
@@ -597,9 +597,11 @@ class Game {
       }
     }
     if (!z.length) { S.ultimo = null; return; }
-    z.sort((a, b) => Object.keys(a.ab).length - Object.keys(b.ab).length || a.hand.length - b.hand.length || a.turns - b.turns);
-    this.S.over = { win: z[0].id, why: z.length > 1 ? 'Pari merito, deciso dagli spareggi.' : 'Si è liberato di tutti i segnalini.' };
-    this.log(z[0], 'vince la partita!');
+    const conf = (a, b) => Object.keys(a.ab).length - Object.keys(b.ab).length || a.hand.length - b.hand.length; z.sort(conf);
+    const w = z.filter(p => !conf(p, z[0])), ab = z.filter(p => Object.keys(p.ab).length === Object.keys(z[0].ab).length).length;
+    this.S.over = { win: w[0].id, why: w.length > 1 ? 'Alla pari in tutto: la vittoria è condivisa.' : z.length === 1 ? 'Si è liberato di tutti i segnalini.' : ab === 1 ? 'A zero in più di uno: vince chi ha meno abilità.' : 'A zero in più di uno, con le stesse abilità: vince chi ha meno carte in mano.' };
+    if (w.length > 1) this.S.over.pari = w.map(p => p.id);
+    w.forEach(p => this.log(p, w.length > 1 ? 'vince la partita, alla pari!' : 'vince la partita!'));
   }
   async run() {
     while (!this.S.over && !this.dead) {

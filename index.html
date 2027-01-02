@@ -218,7 +218,7 @@ dialog .tree{background:var(--deep);border-radius:16px}
 .win{background:linear-gradient(#141f78,#2c42d6);color:#fff;text-align:center;padding:26px 16px 0!important;justify-items:center}.win h2{font-size:42px}.win{position:relative;overflow:hidden}.win>*{position:relative}.win .rays{position:absolute;left:50%;bottom:-150px;width:560px;height:560px;margin:0 0 0 -280px;opacity:.35;animation:gira 40s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
 .win .pio{position:absolute;top:-24px;width:16px;height:16px;margin:0;color:var(--gold);animation:pioggia 3.4s linear infinite}@keyframes pioggia{to{transform:translateY(420px) rotate(300deg)}}
 .win .asc{animation:ascende 1.5s cubic-bezier(.2,.8,.3,1) both,resp 3.4s 1.5s ease-in-out infinite;transform-origin:50% 100%}@keyframes ascende{from{transform:translateY(170px)}}
-.win>svg{width:120px;height:160px;margin-bottom:-14px}
+.assolti{width:100%;display:flex;justify-content:center;align-items:end;gap:4px;padding-top:6px;margin-bottom:-14px}.assolti svg{flex:1 1 0;min-width:0;max-width:120px;height:auto;aspect-ratio:120/160}.win h2{text-wrap:balance}.win:has(.asc+.asc) h2{font-size:32px;line-height:1.05}
 @media(min-width:980px){
  #game{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);grid-template-rows:auto auto auto auto 1fr;min-height:100vh}
  header,#obiettivo{grid-column:1/-1}.sfida #game{grid-template-rows:auto auto auto auto auto 1fr}.sfida #game #mine{grid-row:3/8}#folk,#table,#tray,#last{grid-column:1}#mine{grid-column:2;grid-row:2/7}
@@ -239,7 +239,7 @@ dialog .tree{background:var(--deep);border-radius:16px}
 <div id="fumetto" role="status" hidden></div>
 <div id="linea" role="status" hidden>Collegamento interrotto. Riprovo da solo…</div>
 <div id="live" class="vh" aria-live="polite"></div>
-<script src="engine.js?v=d2533e1e"></script>
+<script src="engine.js?v=29600957"></script>
 <script src="carte.js?v=387064fb"></script>
 <script src="ai.js?v=4b106072"></script>
 <script src="suono.js?v=a6308e78"></script>
@@ -248,7 +248,7 @@ dialog .tree{background:var(--deep);border-radius:16px}
 <script src="tavolo.js?v=86465af1"></script>
 <script src="conto.js?v=2735cd06"></script>
 <script src="rete.js?v=91c39bb9"></script>
-<script src="guida.js?v=80c6a6ba"></script>
-<script src="ui.js?v=2541aba9"></script>
+<script src="guida.js?v=acd8c1cf"></script>
+<script src="ui.js?v=79da8a92"></script>
 </body>
 </html>
